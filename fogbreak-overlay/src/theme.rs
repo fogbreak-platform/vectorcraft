@@ -1,36 +1,89 @@
-//! Fogbreak Carmel Stone / Monterey Shale palette overlay for egui.
+//! Fogbreak Carmel Stone / Monterey Shale palette and Geist typography overlay for egui.
+#![forbid(unsafe_code)]
+#![deny(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::panic,
+    clippy::unimplemented,
+    clippy::todo,
+    clippy::unreachable
+)]
 
-use egui::{Color32, Context, Stroke, Visuals};
+use egui::{Color32, Context, FontFamily, FontId, Stroke, TextStyle, Visuals};
+use fogbreak_craft_theme::{
+    CARMEL_STONE_RGB, FOGBREAK_TEAL_RGB, FONT_FAMILY_MONO, FONT_FAMILY_SANS, MONTEREY_SHALE_RGB,
+    ThemePalette, clamp_font_size, palette,
+};
 
-pub const CARMEL_STONE: Color32 = Color32::from_rgb(0xF7, 0xFA, 0xFC);
-pub const MONTEREY_SHALE: Color32 = Color32::from_rgb(0x11, 0x18, 0x21);
-pub const FOGBREAK_TEAL: Color32 = Color32::from_rgb(0x08, 0x7F, 0x9C);
-pub const PANEL_LIGHT: Color32 = Color32::WHITE;
-pub const PANEL_DARK: Color32 = Color32::from_rgb(0x1A, 0x24, 0x31);
-pub const BORDER_LIGHT: Color32 = Color32::from_rgb(0xCB, 0xD5, 0xE1);
-pub const BORDER_DARK: Color32 = Color32::from_rgb(0x2B, 0x39, 0x4B);
+const fn rgb(c: [u8; 3]) -> Color32 {
+    Color32::from_rgb(c[0], c[1], c[2])
+}
+
+pub const MONTEREY_SHALE: Color32 = rgb(MONTEREY_SHALE_RGB);
+pub const CARMEL_STONE: Color32 = rgb(CARMEL_STONE_RGB);
+pub const FOGBREAK_TEAL: Color32 = rgb(FOGBREAK_TEAL_RGB);
 
 pub fn apply_palette(ctx: &Context, dark: bool) {
+    let p: ThemePalette = palette(dark);
     let mut visuals = if dark { Visuals::dark() } else { Visuals::light() };
-    let bg = if dark { MONTEREY_SHALE } else { CARMEL_STONE };
-    let panel = if dark { PANEL_DARK } else { PANEL_LIGHT };
-    let ink = if dark { CARMEL_STONE } else { MONTEREY_SHALE };
-    let border = if dark { BORDER_DARK } else { BORDER_LIGHT };
+    let bg = rgb(p.background);
+    let surface = rgb(p.surface);
+    let text = rgb(p.text);
+    let border = rgb(p.border);
+    let accent = rgb(p.accent);
 
-    visuals.window_fill = panel;
+    visuals.dark_mode = p.dark;
+    visuals.window_fill = surface;
     visuals.panel_fill = bg;
     visuals.faint_bg_color = bg;
     visuals.extreme_bg_color = bg;
-    visuals.selection.bg_fill = FOGBREAK_TEAL;
-    visuals.selection.stroke = Stroke::new(1.0, ink);
-    visuals.widgets.noninteractive.bg_fill = panel;
+    visuals.override_text_color = Some(text);
+    visuals.warn_fg_color = rgb(p.warn);
+    visuals.error_fg_color = rgb(p.bad);
+    visuals.selection.bg_fill = accent;
+    visuals.selection.stroke = Stroke::new(1.0, text);
+    visuals.widgets.noninteractive.bg_fill = surface;
     visuals.widgets.noninteractive.bg_stroke = Stroke::new(1.0, border);
-    visuals.widgets.noninteractive.fg_stroke = Stroke::new(1.0, ink);
-    visuals.widgets.inactive.bg_fill = panel;
+    visuals.widgets.noninteractive.fg_stroke = Stroke::new(1.0, text);
+    visuals.widgets.inactive.bg_fill = surface;
     visuals.widgets.inactive.bg_stroke = Stroke::new(1.0, border);
-    visuals.widgets.inactive.fg_stroke = Stroke::new(1.0, ink);
-    visuals.widgets.active.bg_fill = FOGBREAK_TEAL;
+    visuals.widgets.inactive.fg_stroke = Stroke::new(1.0, text);
+    visuals.widgets.active.bg_fill = accent;
     visuals.widgets.active.fg_stroke = Stroke::new(1.0, Color32::WHITE);
-    visuals.hyperlink_color = FOGBREAK_TEAL;
+    visuals.hyperlink_color = accent;
     ctx.set_visuals(visuals);
+    enforce_geist_typography(ctx);
+}
+
+pub fn enforce_geist_typography(ctx: &Context) {
+    let _sans_family = FONT_FAMILY_SANS;
+    let _mono_family = FONT_FAMILY_MONO;
+    ctx.all_styles_mut(|style| {
+        for (text_style, font_id) in style.text_styles.iter_mut() {
+            font_id.size = clamp_font_size(font_id.size);
+            if *text_style == TextStyle::Monospace {
+                font_id.family = FontFamily::Monospace;
+            }
+        }
+        style
+            .text_styles
+            .entry(TextStyle::Small)
+            .or_insert_with(|| FontId::new(clamp_font_size(12.0), FontFamily::Proportional))
+            .size = clamp_font_size(12.0);
+        style
+            .text_styles
+            .entry(TextStyle::Body)
+            .or_insert_with(|| FontId::new(clamp_font_size(13.0), FontFamily::Proportional))
+            .size = clamp_font_size(13.0);
+        style
+            .text_styles
+            .entry(TextStyle::Button)
+            .or_insert_with(|| FontId::new(clamp_font_size(13.0), FontFamily::Proportional))
+            .size = clamp_font_size(13.0);
+        style
+            .text_styles
+            .entry(TextStyle::Monospace)
+            .or_insert_with(|| FontId::new(clamp_font_size(12.0), FontFamily::Monospace))
+            .size = clamp_font_size(12.0);
+    });
 }

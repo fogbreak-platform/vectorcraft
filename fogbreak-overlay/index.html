@@ -7,14 +7,14 @@
   <link data-trunk rel="rust" data-bin="fogbreak-vector" data-wasm-opt="z" data-weak-refs />
   <style>
     :root {
-      --fb-bg: #F7FAFC;
-      --fb-ink: #111821;
+      --fb-bg: #E8EEF3;
+      --fb-ink: #18222F;
       --fb-accent: #087F9C;
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --fb-bg: #111821;
-        --fb-ink: #F7FAFC;
+        --fb-bg: #18222F;
+        --fb-ink: #E8EEF3;
       }
     }
     html, body {
@@ -43,7 +43,7 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      font: 500 14px system-ui, -apple-system, sans-serif;
+      font: 500 14px "Geist", system-ui, -apple-system, sans-serif;
       color: var(--fb-ink);
       pointer-events: none;
     }
@@ -63,6 +63,7 @@
     data-engine="fogbreak-vector"
     data-rpc-key="fogbreakVectorHost"
     data-iframe="false"
+    data-auto-mount="true"
   ></canvas>
   <div id="fogbreak_vector_loading">Loading Fogbreak Vector Studio&hellip;</div>
 </body>
