@@ -418,10 +418,13 @@ impl eframe::App for VectorSliceShell {
             self.slice_fonts_installed = true;
         }
         apply_palette(&ctx, self.dark);
-        let Ok(st) = self.shared.try_borrow() else {
-            return;
+        let app_rc = {
+            let Ok(st) = self.shared.try_borrow() else {
+                return;
+            };
+            st.app.clone()
         };
-        let Ok(mut app) = st.app.try_borrow_mut() else {
+        let Ok(mut app) = app_rc.try_borrow_mut() else {
             return;
         };
         self.draw_slice_panel(ui, &mut app);
