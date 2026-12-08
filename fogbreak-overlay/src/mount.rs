@@ -123,6 +123,17 @@ pub fn prefers_dark_default() -> bool {
         .is_some_and(|m| m.matches())
 }
 
+#[derive(Clone, Debug)]
+struct WebDisplay;
+
+impl eframe::wgpu::rwh::HasDisplayHandle for WebDisplay {
+    fn display_handle(
+        &self,
+    ) -> Result<eframe::wgpu::rwh::DisplayHandle<'_>, eframe::wgpu::rwh::HandleError> {
+        Ok(eframe::wgpu::rwh::DisplayHandle::web())
+    }
+}
+
 async fn ensure_wgpu_existing(
     canvas: &web_sys::HtmlCanvasElement,
     prefer_webgl: bool,
@@ -135,16 +146,18 @@ async fn ensure_wgpu_existing(
     } else {
         eframe::wgpu::Backends::BROWSER_WEBGPU | eframe::wgpu::Backends::GL
     };
-    let instance = eframe::wgpu::Instance::new(eframe::wgpu::InstanceDescriptor {
+    let descriptor = eframe::wgpu::InstanceDescriptor {
         backends,
+        display: Some(Box::new(WebDisplay)),
         ..eframe::wgpu::InstanceDescriptor::new_without_display_handle()
-    });
+    };
+    let instance = eframe::wgpu::util::new_instance_with_webgpu_detection(descriptor).await;
     let surface = instance
         .create_surface(eframe::wgpu::SurfaceTarget::Canvas(canvas.clone()))
-        .ok();
+        .map_err(|e| format!("wgpu create_surface failed: {e}"))?;
     let adapter = instance
         .request_adapter(&eframe::wgpu::RequestAdapterOptions {
-            compatible_surface: surface.as_ref(),
+            compatible_surface: Some(&surface),
             ..Default::default()
         })
         .await

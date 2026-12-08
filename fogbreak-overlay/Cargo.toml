@@ -21,8 +21,10 @@ fogbreak-craft-theme = { path = "../../craft-theme" }
 log = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
+vectorcraft-doc = { workspace = true }
 vectorcraft-engine = { workspace = true, features = ["bundled-fonts", "heif"] }
 vectorcraft-format = { workspace = true }
+vectorcraft-geom = { workspace = true }
 vectorcraft-text = { workspace = true }
 vectorcraft-ui-egui = { workspace = true }
 
